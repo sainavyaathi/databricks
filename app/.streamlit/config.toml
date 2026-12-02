@@ -1,0 +1,13 @@
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+primaryColor = "#257de0"
+
+[server]
+address = "localhost"
+port = 8700
+headless = true

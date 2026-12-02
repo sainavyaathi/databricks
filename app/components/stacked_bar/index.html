@@ -1,0 +1,90 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; background: transparent; overflow: hidden;
+               font-family: "Source Sans", "Segoe UI", system-ui, sans-serif; }
+  #chart { width: 100%; }
+</style>
+</head>
+<body>
+<div id="chart"></div>
+<script src="echarts.min.js"></script>
+<script>
+// Streamlit custom component: a stacked horizontal bar chart. The Python side sends plain data
+// (row labels, one series per department, colours); this file only draws it.
+var chart = null;
+
+function send(type, data) {
+  window.parent.postMessage(Object.assign({ isStreamlitMessage: true, type: type }, data), "*");
+}
+
+function money(v) { return "$" + Math.round(v).toLocaleString("en-US"); }
+
+function render(args) {
+  var t = args.theme;
+  var box = document.getElementById("chart");
+  box.style.height = args.height + "px";
+  if (!chart) {
+    chart = echarts.init(box);
+    window.addEventListener("resize", function () { chart.resize(); });
+  }
+  var series = args.series.map(function (s) {
+    return {
+      name: s.name, type: "bar", stack: "total", data: s.values, barMaxWidth: 26,
+      itemStyle: { color: s.color, borderColor: t.surface, borderWidth: 1 },
+      // hovering a department keeps it and dims the others
+      emphasis: { focus: "series" },
+      blur: { itemStyle: { opacity: 0.25 } },
+      label: {
+        show: true, color: s.label_color, fontSize: 11,
+        // numbers only on segments wide enough to hold them
+        formatter: function (p) { return p.value / args.max_total >= args.label_share ? money(p.value) : ""; }
+      }
+    };
+  });
+  chart.setOption({
+    animationDuration: 300,
+    textStyle: { color: t.text },
+    tooltip: {
+      trigger: "axis", axisPointer: { type: "shadow" },
+      confine: true,  // keep the tooltip inside the chart box instead of being cut off
+      backgroundColor: t.surface, borderColor: t.border, textStyle: { color: t.text },
+      formatter: function (params) {
+        var items = params.filter(function (p) { return p.value > 0; })
+                          .sort(function (a, b) { return b.value - a.value; });
+        var total = items.reduce(function (sum, p) { return sum + p.value; }, 0);
+        var lines = items.map(function (p) {
+          return p.marker + p.seriesName + ": <b>" + money(p.value) + "</b>";
+        });
+        return "<b>" + params[0].axisValueLabel + "</b> &nbsp; total " + money(total) +
+               "<br>" + lines.join("<br>");
+      }
+    },
+    legend: { top: 0, textStyle: { color: t.text }, itemWidth: 14, itemHeight: 10,
+              inactiveColor: t.muted },
+    grid: { left: 8, right: 24, top: 44, bottom: 8, containLabel: true },
+    xAxis: {
+      type: "value",
+      axisLabel: { color: t.muted, formatter: function (v) { return v >= 1000 ? "$" + v / 1000 + "k" : "$" + v; } },
+      splitLine: { lineStyle: { color: t.grid } }
+    },
+    yAxis: {
+      type: "category", inverse: true, data: args.rows,
+      axisLabel: { color: t.text }, axisLine: { lineStyle: { color: t.border } },
+      axisTick: { show: false }
+    },
+    series: series
+  }, true);
+  chart.resize();
+  send("streamlit:setFrameHeight", { height: args.height });
+}
+
+window.addEventListener("message", function (event) {
+  if (event.data && event.data.type === "streamlit:render") { render(event.data.args); }
+});
+send("streamlit:componentReady", { apiVersion: 1 });
+</script>
+</body>
+</html>

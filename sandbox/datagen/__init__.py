@@ -1,0 +1,1 @@
+"""Synthetic Databricks system tables."""

@@ -1,0 +1,146 @@
+[
+  {
+    "scenario": 1,
+    "name": "Idle all-purpose cluster",
+    "resource_type": "cluster",
+    "resource_id": "0201-analytics-adhoc"
+  },
+  {
+    "scenario": 1,
+    "name": "Idle all-purpose cluster",
+    "resource_type": "cluster",
+    "resource_id": "0202-ds-sandbox"
+  },
+  {
+    "scenario": 2,
+    "name": "Scheduled job on all-purpose compute",
+    "resource_type": "job",
+    "resource_id": "101"
+  },
+  {
+    "scenario": 3,
+    "name": "Oversized cluster",
+    "resource_type": "job",
+    "resource_id": "102"
+  },
+  {
+    "scenario": 4,
+    "name": "Undersized cluster",
+    "resource_type": "job",
+    "resource_id": "103"
+  },
+  {
+    "scenario": 5,
+    "name": "Unneeded GPU",
+    "resource_type": "job",
+    "resource_id": "104"
+  },
+  {
+    "scenario": 6,
+    "name": "Photon mismatch",
+    "resource_type": "job",
+    "resource_id": "106"
+  },
+  {
+    "scenario": 7,
+    "name": "Old Databricks runtime",
+    "resource_type": "job",
+    "resource_id": "107"
+  },
+  {
+    "scenario": 8,
+    "name": "Data growth",
+    "resource_type": "job",
+    "resource_id": "108"
+  },
+  {
+    "scenario": 9,
+    "name": "Data skew",
+    "resource_type": "job",
+    "resource_id": "109"
+  },
+  {
+    "scenario": 10,
+    "name": "Spill or shuffle pressure",
+    "resource_type": "job",
+    "resource_id": "110"
+  },
+  {
+    "scenario": 11,
+    "name": "Too many small files",
+    "resource_type": "job",
+    "resource_id": "111"
+  },
+  {
+    "scenario": 12,
+    "name": "Startup or queueing delay",
+    "resource_type": "job",
+    "resource_id": "112"
+  },
+  {
+    "scenario": 13,
+    "name": "Spot interruptions",
+    "resource_type": "job",
+    "resource_id": "113"
+  },
+  {
+    "scenario": 14,
+    "name": "Code or config change",
+    "resource_type": "job",
+    "resource_id": "114"
+  },
+  {
+    "scenario": 15,
+    "name": "Repeated job failures",
+    "resource_type": "job",
+    "resource_id": "115"
+  },
+  {
+    "scenario": 16,
+    "name": "Poor data layout",
+    "resource_type": "table",
+    "resource_id": "main.web.events_unclustered"
+  },
+  {
+    "scenario": 17,
+    "name": "Over-partitioned table",
+    "resource_type": "table",
+    "resource_id": "main.iot.device_pings_overpartitioned"
+  },
+  {
+    "scenario": 18,
+    "name": "Oversized or idle SQL warehouse",
+    "resource_type": "warehouse",
+    "resource_id": "wh0000000000a018"
+  },
+  {
+    "scenario": 19,
+    "name": "Overloaded SQL warehouse",
+    "resource_type": "warehouse",
+    "resource_id": "wh0000000000a019"
+  },
+  {
+    "scenario": 20,
+    "name": "Expensive repeated query",
+    "resource_type": "warehouse",
+    "resource_id": "wh0000000000a020"
+  },
+  {
+    "scenario": 21,
+    "name": "Untagged usage",
+    "resource_type": "job",
+    "resource_id": "116"
+  },
+  {
+    "scenario": 21,
+    "name": "Untagged usage",
+    "resource_type": "cluster",
+    "resource_id": "0202-ds-sandbox"
+  },
+  {
+    "scenario": 21,
+    "name": "Untagged usage",
+    "resource_type": "warehouse",
+    "resource_id": "wh0000000000a021"
+  }
+]

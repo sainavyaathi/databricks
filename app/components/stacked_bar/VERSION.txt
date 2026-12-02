@@ -1,0 +1,5 @@
+﻿Apache ECharts 6.1.0 (echarts.min.js), copied unmodified from the official npm package.
+Source: https://registry.npmjs.org/echarts/-/echarts-6.1.0.tgz
+Package integrity checked against the registry: sha512-q0yaFPggC9FUdsWH4blavRWFmxdrIodbkoKNAjJudAI6CA9gNPxHtV2RcZNEepZVlk4yvBYkOkbk6HIVpIyHZA==
+echarts.min.js SHA-256: B66B25AEB4DF84E33199DC21694014D336D222CBD9DEB0E5A7C14BD6AA0D0FD0
+License: Apache-2.0 (see LICENSE and NOTICE in this folder).

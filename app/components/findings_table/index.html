@@ -1,0 +1,107 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; background: transparent; overflow: hidden;
+               font-family: "Source Sans", "Segoe UI", system-ui, sans-serif; }
+  #wrap { overflow: auto; border-radius: 8px; box-sizing: border-box; border: 1px solid var(--border);
+          background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; color: var(--text); }
+  th { position: sticky; top: 0; z-index: 1; background: var(--hover); color: var(--text);
+       text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border);
+       white-space: nowrap; cursor: pointer; user-select: none; font-weight: 600; }
+  th:hover { text-decoration: underline; }
+  th .arrow { color: var(--muted); margin-left: 4px; font-size: 11px; }
+  td { padding: 9px 12px; border-bottom: 1px solid var(--grid); vertical-align: middle; }
+  td.num { text-align: right; white-space: nowrap; }
+  tr.row { cursor: pointer; }
+  tr.row:hover td { background: var(--hover); }
+  tr.row.selected td { background: var(--hover); font-weight: 600; }
+  tr.row.selected td:first-child { box-shadow: inset 3px 0 0 var(--blue); }
+  tr.row:focus { outline: 2px solid var(--blue); outline-offset: -2px; }
+  .pill { display: inline-block; border-radius: 10px; padding: 1px 9px; font-size: 12px;
+          font-weight: 600; border: 1px solid transparent; }
+  .pill.bad { background: var(--bad_bg); color: var(--bad); border-color: var(--bad); }
+  .pill.ok { background: var(--ok_bg); color: var(--ok); border-color: var(--ok); }
+  .pill.warn { background: var(--warn_bg); color: var(--warn); border-color: var(--warn); }
+  .pill.info { background: var(--info_bg); color: var(--blue); border-color: var(--blue); }
+  .pill.muted { background: var(--hover); color: var(--muted); border-color: var(--border); }
+  .hint { color: var(--muted); font-size: 12px; padding: 6px 2px 0; }
+</style>
+</head>
+<body>
+<div id="wrap"><table><thead></thead><tbody></tbody></table></div>
+<div class="hint" id="hint"></div>
+<script>
+// Streamlit custom component: a clickable findings table. It sends back {id, n} when a row is
+// clicked (n changes every time, so clicking the same row again counts as a new click).
+var state = { sort: null, asc: true, args: null };
+
+function send(type, data) {
+  window.parent.postMessage(Object.assign({ isStreamlitMessage: true, type: type }, data), "*");
+}
+
+function choose(id) {
+  send("streamlit:setComponentValue", { value: { id: id, n: Date.now() }, dataType: "json" });
+}
+
+function sortedRows(args) {
+  var rows = args.rows.slice();
+  if (!state.sort) { return rows; }
+  var key = state.sort, dir = state.asc ? 1 : -1;
+  return rows.sort(function (a, b) {
+    var x = a.sort[key], y = b.sort[key];
+    if (typeof x === "number" && typeof y === "number") { return (x - y) * dir; }
+    return String(x).localeCompare(String(y), undefined, { numeric: true }) * dir;
+  });
+}
+
+function render(args) {
+  state.args = args;
+  var t = args.theme, root = document.documentElement;
+  Object.keys(t).forEach(function (k) { root.style.setProperty("--" + k, t[k]); });
+  document.getElementById("wrap").style.maxHeight = args.max_height + "px";
+  var head = args.columns.map(function (c) {
+    var arrow = state.sort === c.key ? (state.asc ? "▲" : "▼") : "";
+    return '<th data-key="' + c.key + '">' + c.label + '<span class="arrow">' + arrow + "</span></th>";
+  }).join("");
+  document.querySelector("thead").innerHTML = "<tr>" + head + "</tr>";
+  var body = document.querySelector("tbody");
+  body.innerHTML = "";
+  sortedRows(args).forEach(function (row) {
+    var tr = document.createElement("tr");
+    tr.className = "row" + (row.id === args.selected ? " selected" : "");
+    tr.tabIndex = 0;
+    tr.setAttribute("data-id", row.id);
+    tr.setAttribute("aria-selected", row.id === args.selected ? "true" : "false");
+    tr.innerHTML = args.columns.map(function (c) {
+      var text = String(row.cells[c.key]).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      if (c.key === "track") { text = '<span class="pill ' + row.tone + '">' + text + "</span>"; }
+      return '<td class="' + (c.align === "right" ? "num" : "") + '">' + text + "</td>";
+    }).join("");
+    tr.addEventListener("click", function () { choose(row.id); });
+    tr.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(row.id); }
+    });
+    body.appendChild(tr);
+  });
+  document.querySelectorAll("th").forEach(function (th) {
+    th.addEventListener("click", function () {
+      var key = th.getAttribute("data-key");
+      state.asc = state.sort === key ? !state.asc : true;
+      state.sort = key;
+      render(state.args);
+    });
+  });
+  document.getElementById("hint").textContent = args.hint;
+  send("streamlit:setFrameHeight", { height: args.height });
+}
+
+window.addEventListener("message", function (event) {
+  if (event.data && event.data.type === "streamlit:render") { render(event.data.args); }
+});
+send("streamlit:componentReady", { apiVersion: 1 });
+</script>
+</body>
+</html>

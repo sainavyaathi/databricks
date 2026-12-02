@@ -1,0 +1,65 @@
+{
+  "seed": 42,
+  "findings": [
+    {
+      "type": "slowdown",
+      "resource_id": "J01",
+      "root_cause": "data_skew",
+      "is_waste": true
+    },
+    {
+      "type": "slowdown",
+      "resource_id": "J02",
+      "root_cause": "data_growth",
+      "is_waste": false
+    },
+    {
+      "type": "oversized_cluster",
+      "resource_id": "C-J03",
+      "root_cause": null,
+      "is_waste": true
+    },
+    {
+      "type": "oversized_cluster",
+      "resource_id": "C-J04",
+      "root_cause": null,
+      "is_waste": true
+    },
+    {
+      "type": "job_on_all_purpose",
+      "resource_id": "J09",
+      "root_cause": null,
+      "is_waste": true
+    },
+    {
+      "type": "job_on_all_purpose",
+      "resource_id": "J10",
+      "root_cause": null,
+      "is_waste": true
+    },
+    {
+      "type": "idle_cluster",
+      "resource_id": "C-AP-IDLE1",
+      "root_cause": null,
+      "is_waste": true
+    },
+    {
+      "type": "idle_cluster",
+      "resource_id": "C-AP-IDLE2",
+      "root_cause": null,
+      "is_waste": true
+    },
+    {
+      "type": "untagged_usage",
+      "resource_id": "C-J08",
+      "root_cause": null,
+      "is_waste": true
+    },
+    {
+      "type": "untagged_usage",
+      "resource_id": "C-AP-IDLE2",
+      "root_cause": null,
+      "is_waste": true
+    }
+  ]
+}
